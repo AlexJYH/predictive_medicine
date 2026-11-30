@@ -9,11 +9,11 @@ from backend.common.id.snowflake import SnowflakeIdGenerator
 from backend.common.identity.context import require_identity, get_identity
 from backend.common.identity.model.identity import IdentityContext
 from backend.repository.llm_model.protocol import LLMModelRepository
-from backend.services.llm.silicon_flow.model.silicon_response import ModelListResponse
-from backend.services.llm.silicon_flow.services.silicon_non_stream import SiliconNonStreamService
-from backend.services.llm.vendor_model.model.llm_model import LLMModelInfoDTO, LLMModelDTO, ModelRouteDTO
+from backend.services.llm_model.silicon_flow.model.silicon_response import ModelListResponse
+from backend.services.llm_model.silicon_flow.services.silicon_non_stream import SiliconNonStreamService
+from backend.services.llm_model.vendor_model.model.llm_model import LLMModelInfoDTO, LLMModelDTO, ModelRouteDTO
 
-from backend.services.llm.vendor_model.model.llm_model import LLMVendorDTO
+from backend.services.llm_model.vendor_model.model.llm_model import LLMVendorDTO
 
 
 class LLMModelService:

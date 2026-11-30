@@ -2,8 +2,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
 
 from backend.common.id.snowflake import SnowflakeIdGenerator
 from backend.infrastructure.httpx.runtime import get_silicon_client
-from backend.services.llm.silicon_flow.model.silicon_response import ModelListResponse
-from backend.services.llm.vendor_model.model.llm_model import LLMVendorDTO
+from backend.services.llm_model.silicon_flow.model.silicon_response import ModelListResponse
+from backend.services.llm_model.vendor_model.model.llm_model import LLMVendorDTO
 
 
 class SiliconNonStreamService:

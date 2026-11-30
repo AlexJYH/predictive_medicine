@@ -1,4 +1,4 @@
-"""add tenant in llm table
+"""add tenant in llm_model table
 
 Revision ID: b7cfe304ade1
 Revises: 67f8b82449c4

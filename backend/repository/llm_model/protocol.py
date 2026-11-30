@@ -2,7 +2,7 @@ from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.services.llm.vendor_model.model.llm_model import LLMVendorDTO, LLMModelDTO, ModelRouteDTO
+from backend.services.llm_model.vendor_model.model.llm_model import LLMVendorDTO, LLMModelDTO, ModelRouteDTO
 
 
 class LLMModelRepository(Protocol):

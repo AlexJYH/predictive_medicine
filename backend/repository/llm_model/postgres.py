@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.repository.llm_model.orm import LLMVendorORM, LLMModelORM, ModelRouteORM
 from backend.repository.llm_model.protocol import LLMModelRepository
-from backend.services.llm.vendor_model.model.llm_model import LLMVendorDTO, LLMModelDTO, ModelRouteDTO
+from backend.services.llm_model.vendor_model.model.llm_model import LLMVendorDTO, LLMModelDTO, ModelRouteDTO
 
 
 class PostgresLLMModelRepository(LLMModelRepository):

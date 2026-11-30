@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from backend.services.llm.runtime import get_silicon_service, get_llm_model_service
-from backend.services.llm.silicon_flow.model.silicon_response import ModelListResponse
+from backend.services.llm_model.runtime import get_silicon_service, get_llm_model_service
+from backend.services.llm_model.silicon_flow.model.silicon_response import ModelListResponse
 
 router = APIRouter(prefix="/silicon_flow",tags=["silicon_flow"])
 

@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from backend.common.enums.router import LLMVendor, SiliconFlowModel
-from backend.services.llm.runtime import get_llm_model_service, get_silicon_service
-from backend.services.llm.vendor_model.model.llm_model import LLMVendorDTO, ModelRouteDTO
+from backend.services.llm_model.runtime import get_llm_model_service, get_silicon_service
+from backend.services.llm_model.vendor_model.model.llm_model import LLMVendorDTO, ModelRouteDTO
 
 router = APIRouter(prefix="/llm_vendor", tags=["LLM Vendor"])
 

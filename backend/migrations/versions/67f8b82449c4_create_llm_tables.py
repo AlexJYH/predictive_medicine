@@ -1,4 +1,4 @@
-"""create llm tables
+"""create llm_model tables
 
 Revision ID: 67f8b82449c4
 Revises: c744eca46b78

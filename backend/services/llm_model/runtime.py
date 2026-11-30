@@ -1,7 +1,7 @@
 from backend.infrastructure.runtime import get_resources
 from backend.repository.llm_model.postgres import PostgresLLMModelRepository
-from backend.services.llm.silicon_flow.services.silicon_non_stream import SiliconNonStreamService
-from backend.services.llm.vendor_model.services.llm_model import LLMModelService
+from backend.services.llm_model.silicon_flow.services.silicon_non_stream import SiliconNonStreamService
+from backend.services.llm_model.vendor_model.services.llm_model import LLMModelService
 
 
 def get_llm_model_service() -> LLMModelService:
