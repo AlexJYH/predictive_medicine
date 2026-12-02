@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 from backend.common.model.contract_model import ContractModel
 
@@ -70,3 +71,36 @@ class RouteRequest(ContractModel):
     model_route_id: int | None
     scene: str | None
     usage: str | None
+
+class ModelRecordDTO(ContractModel):
+    id: int
+    node_code: str | None = None
+    input_token: int | None = None
+    total_token: int | None = None
+    output_token: int | None = None
+    prompt: dict[str, Any] | None = None
+    response: dict[str, Any] | None = None
+    run_id: int | None = None
+    scene: str
+    success_model_id: int
+    tenant_id: int | None = None
+    created_by: int | None = None
+    updated_by: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    delete_flg: int | None = None
+
+
+class RouteRecordDTO(ContractModel):
+    id: int
+    vendor_id: int
+    model_id: int
+    scene: str
+    status: int
+    model_record_id: int | None = None
+    tenant_id: int | None = None
+    created_by: int | None = None
+    updated_by: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    delete_flg: int | None = None

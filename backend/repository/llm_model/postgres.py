@@ -1,9 +1,21 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.repository.llm_model.orm import LLMVendorORM, LLMModelORM, ModelRouteORM
+from backend.repository.llm_model.orm import (
+    LLMModelORM,
+    LLMVendorORM,
+    ModelRecordORM,
+    ModelRouteORM,
+    RouteRecordORM,
+)
 from backend.repository.llm_model.protocol import LLMModelRepository
-from backend.services.llm_model.vendor_model.model.llm_model import LLMVendorDTO, LLMModelDTO, ModelRouteDTO
+from backend.services.llm_model.vendor_model.model.llm_model import (
+    LLMModelDTO,
+    LLMVendorDTO,
+    ModelRecordDTO,
+    ModelRouteDTO,
+    RouteRecordDTO,
+)
 
 
 class PostgresLLMModelRepository(LLMModelRepository):
@@ -177,3 +189,133 @@ class PostgresLLMModelRepository(LLMModelRepository):
             model_routes.append(dto)
 
         return model_routes
+
+    async def create_model_record(
+        self, record_dtos: list[ModelRecordDTO], session_factory: AsyncSession
+    ) -> None:
+        session_factory.add_all([
+            ModelRecordORM(
+                id=dto.id,
+                node_code=dto.node_code,
+                input_token=dto.input_token,
+                total_token=dto.total_token,
+                output_token=dto.output_token,
+                prompt=dto.prompt,
+                response=dto.response,
+                run_id=dto.run_id,
+                scene=dto.scene,
+                success_model_id=dto.success_model_id,
+            )
+            for dto in record_dtos
+        ])
+        await session_factory.flush()
+
+    async def update_model_record(
+        self, record_dtos: list[ModelRecordDTO], session_factory: AsyncSession
+    ) -> None:
+        if not record_dtos:
+            return
+        records_by_id = {dto.id: dto for dto in record_dtos}
+        statement = select(ModelRecordORM).where(ModelRecordORM.id.in_(records_by_id))
+        result = await session_factory.execute(statement)
+        for record in result.scalars():
+            dto = records_by_id[record.id]
+            record.node_code = dto.node_code
+            record.input_token = dto.input_token
+            record.total_token = dto.total_token
+            record.output_token = dto.output_token
+            record.prompt = dto.prompt
+            record.response = dto.response
+            record.run_id = dto.run_id
+            record.scene = dto.scene
+            record.success_model_id = dto.success_model_id
+        await session_factory.flush()
+
+    async def delete_model_record(
+        self, record_ids: list[int], session_factory: AsyncSession
+    ) -> None:
+        if not record_ids:
+            return
+        statement = select(ModelRecordORM).where(ModelRecordORM.id.in_(record_ids))
+        result = await session_factory.execute(statement)
+        for record in result.scalars():
+            record.delete_flg = 1
+        await session_factory.flush()
+
+    async def search_model_record(
+        self,
+        session_factory: AsyncSession,
+        *,
+        record_ids: list[int] | None = None,
+        run_ids: list[int] | None = None,
+    ) -> list[ModelRecordDTO]:
+        statement = select(ModelRecordORM)
+        if record_ids is not None:
+            statement = statement.where(ModelRecordORM.id.in_(record_ids))
+        if run_ids is not None:
+            statement = statement.where(ModelRecordORM.run_id.in_(run_ids))
+        result = await session_factory.execute(
+            statement.order_by(ModelRecordORM.created_at, ModelRecordORM.id)
+        )
+        return [ModelRecordDTO.model_validate(record, from_attributes=True) for record in result.scalars()]
+
+    async def create_route_record(
+        self, record_dtos: list[RouteRecordDTO], session_factory: AsyncSession
+    ) -> None:
+        session_factory.add_all([
+            RouteRecordORM(
+                id=dto.id,
+                vendor_id=dto.vendor_id,
+                model_id=dto.model_id,
+                scene=dto.scene,
+                status=dto.status,
+                model_record_id=dto.model_record_id,
+            )
+            for dto in record_dtos
+        ])
+        await session_factory.flush()
+
+    async def update_route_record(
+        self, record_dtos: list[RouteRecordDTO], session_factory: AsyncSession
+    ) -> None:
+        if not record_dtos:
+            return
+        records_by_id = {dto.id: dto for dto in record_dtos}
+        statement = select(RouteRecordORM).where(RouteRecordORM.id.in_(records_by_id))
+        result = await session_factory.execute(statement)
+        for record in result.scalars():
+            dto = records_by_id[record.id]
+            record.vendor_id = dto.vendor_id
+            record.model_id = dto.model_id
+            record.scene = dto.scene
+            record.status = dto.status
+            record.model_record_id = dto.model_record_id
+        await session_factory.flush()
+
+    async def delete_route_record(
+        self, record_ids: list[int], session_factory: AsyncSession
+    ) -> None:
+        if not record_ids:
+            return
+        statement = select(RouteRecordORM).where(RouteRecordORM.id.in_(record_ids))
+        result = await session_factory.execute(statement)
+        for record in result.scalars():
+            record.delete_flg = 1
+        await session_factory.flush()
+
+    async def search_route_record(
+        self,
+        session_factory: AsyncSession,
+        *,
+        record_ids: list[int] | None = None,
+        model_record_ids: list[int] | None = None,
+    ) -> list[RouteRecordDTO]:
+        statement = select(RouteRecordORM)
+        if record_ids is not None:
+            statement = statement.where(RouteRecordORM.id.in_(record_ids))
+        if model_record_ids is not None:
+            statement = statement.where(RouteRecordORM.model_record_id.in_(model_record_ids))
+        result = await session_factory.execute(
+            statement.order_by(RouteRecordORM.created_at, RouteRecordORM.id)
+        )
+        return [RouteRecordDTO.model_validate(record, from_attributes=True) for record in result.scalars()]

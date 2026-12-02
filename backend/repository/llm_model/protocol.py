@@ -2,7 +2,13 @@ from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.services.llm_model.vendor_model.model.llm_model import LLMVendorDTO, LLMModelDTO, ModelRouteDTO
+from backend.services.llm_model.vendor_model.model.llm_model import (
+    LLMModelDTO,
+    LLMVendorDTO,
+    ModelRecordDTO,
+    ModelRouteDTO,
+    RouteRecordDTO,
+)
 
 
 class LLMModelRepository(Protocol):
@@ -30,3 +36,19 @@ class LLMModelRepository(Protocol):
     async def delete_model_route(self, route_ids: list[int], session_factory: AsyncSession) -> None: ...
 
     async def search_model_route(self, model_ids: list[int] | None, fallback_ids: list[int] | None,scene_list: list[str] | None, usage_list: list[str] | None, session_factory: AsyncSession) -> list[ModelRouteDTO]: ...
+
+    async def create_model_record(self, record_dtos: list[ModelRecordDTO], session_factory: AsyncSession) -> None: ...
+
+    async def update_model_record(self, record_dtos: list[ModelRecordDTO], session_factory: AsyncSession) -> None: ...
+
+    async def delete_model_record(self, record_ids: list[int], session_factory: AsyncSession) -> None: ...
+
+    async def search_model_record(self,session_factory: AsyncSession,*,record_ids: list[int] | None = None,run_ids: list[int] | None = None,) -> list[ModelRecordDTO]: ...
+
+    async def create_route_record(self, record_dtos: list[RouteRecordDTO], session_factory: AsyncSession) -> None: ...
+
+    async def update_route_record(self, record_dtos: list[RouteRecordDTO], session_factory: AsyncSession) -> None: ...
+
+    async def delete_route_record(self, record_ids: list[int], session_factory: AsyncSession) -> None: ...
+
+    async def search_route_record(self,session_factory: AsyncSession,*,record_ids: list[int] | None = None,model_record_ids: list[int] | None = None,) -> list[RouteRecordDTO]: ...
