@@ -1,0 +1,6 @@
+clients:
+  - client_name: check_peis
+    client_url: ${CHECKUP_PEIS_BASE_URL:-}
+    client_username: ${CHECKUP_PEIS_TOKEN_USERNAME:-}
+    client_password: ${CHECKUP_PEIS_TOKEN_PASSWORD:-}
+    

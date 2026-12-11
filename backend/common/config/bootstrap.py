@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from backend.common.config.env_loader import load_runtime_env_vars
 from backend.common.config.manager import register_config_manager, ConfigManager
+from backend.common.config.model.client import ClientSetting
 from backend.common.config.model.database import DatabaseSettings
 from backend.common.config.model.id_generator import IdGeneratorSettings
 from backend.common.config.model.identity import IdentitySettings
@@ -21,6 +22,7 @@ class BatchConfig:
     routers_setting: RoutersSetting
     llm_local_params_setting: LLMLocalParamsSettings
     llm_vendor_setting: LLMVendorSetting
+    client_setting: ClientSetting
 
 
 def load_batch_config(
@@ -39,6 +41,7 @@ def load_batch_config(
     routers_setting = config_manager.load(RoutersSetting)
     llm_local_params_setting = config_manager.load(LLMLocalParamsSettings)
     llm_vendor_setting = config_manager.load(LLMVendorSetting)
+    client_setting = config_manager.load(ClientSetting)
     register_config_manager(config_manager)
 
     return BatchConfig(
@@ -49,4 +52,5 @@ def load_batch_config(
         routers_setting=routers_setting,
         llm_local_params_setting=llm_local_params_setting,
         llm_vendor_setting=llm_vendor_setting,
+        client_setting=client_setting,
     )

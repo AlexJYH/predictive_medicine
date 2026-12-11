@@ -74,7 +74,7 @@ class PostgresLLMModelRepository(LLMModelRepository):
 
         vendor_dtos = []
         for vendor in result.scalars().all():
-            dto = LLMVendorDTO.model_valid(vendor)
+            dto = LLMVendorDTO.model_validate(vendor, from_attributes=True)
             vendor_dtos.append(dto)
 
         return vendor_dtos

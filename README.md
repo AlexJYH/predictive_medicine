@@ -1,30 +1,22 @@
-# Agent Platform · predictive_medicine
+# Agent Platform
 
-本项目正在建设可复用的 Python Agent / Harness 基座，当前工作副本目录为 `agent_platform`，仓库沿用 `predictive_medicine` 名称，早期名为 `rag_parse`。当前重点是用户租户基础、模型供应商接入、模型目录与场景路由，以及受控 Agent 执行能力。
+本项目建设可复用的 Python Agent 底座。**predictive-medicine（个人行为先兆分析）是首个业务模块**，用于验证平台能否在受控、可追溯的条件下运行真实业务流程。当前工作副本目录为 `agent_platform`，仓库沿用 `predictive_medicine` 名称。
 
-个人行为先兆预判 / 基线漂移解释是业务方向。通用 Agent 核心与业务域分开，通过工具、策略和适配器连接。业务目标是较早发现个人日常行为相对自身基线的变化，生成带来源、带不确定性、供人复核的线索。
+## 平台与模块
 
-项目不做疾病诊断、因果断言或未经验证的未来风险预测。数值异常由确定性或统计程序检测，LLM 负责整理证据和解释；数据不足时明确输出未知。
+| 层 | 职责 |
+| --- | --- |
+| 通用 Agent 底座 | 管理 Agent 定义、Thread、Run、模型与工具调用、Skills、主子 Agent 委派、执行权限、运行事件和恢复 |
+| 应用装配 | 注册业务工具、策略和 Agent 配置，绑定模型路由与执行图 |
+| predictive-medicine 模块 | 管理个人授权、观测质量、个人基线、漂移证据、ReviewCase 和人工复核结果 |
 
-## 目标链路
+通用编排采用 LangGraph，模型与消息接口复用 LangChain，模型供应商路由复用现有 LiteLLM 运行时。主 Agent 负责规划、委派和汇总，子 Agent 可复用同一份图定义并持有独立状态。工具通过本地适配器或 MCP 接入。图状态拟由 LangGraph Checkpointer 保存，Thread、Run、事件和业务结果各自持久化。
 
-```text
-授权观测
-  → 时间对齐、质量与缺失检查
-  → 多时间窗口个人基线
-  → 确定性 / 统计漂移检测
-  → 历史相似片段与上下文检索
-  → 受控 Agent 生成 ReviewCase
-  → 人工复核、Outcome 回写与离线评测
-```
-
-首版使用合成或许可适用的去标识数据离线验证。HealthKit、语音、多 Agent 和文档解析为后续能力；文档仅作为照护记录、报告或指南的可选知识源。
-
-技术方向为 Python 后端、LangGraph 有限图编排、LangChain 模型/消息/工具接口。项目自身建设观测契约、基线与漂移证据、授权和模型外发策略、运行事件及回放评测。当前已声明 `langchain-core`、`langchain-litellm` 与 `litellm` 依赖，并实现模型调用适配；LangGraph 执行图尚未接入。
+先兆模块按「授权观测 → 时间对齐和质量检查 → 个人基线 → 确定性漂移检测 → 证据整理 → 人工复核和回放评测」推进。数值判断由统计程序完成，Agent 根据证据生成可复核的解释，数据不足时明确标记未知。首版使用合成或许可适用的去标识数据，输出限于行为变化线索。
 
 ## 当前进度
 
-以下按 2026-11-23 当前工作副本源码整理，代码存在不等于已通过完整集成验收。
+以下按 2026-12-11 当前工作副本源码整理，代码存在不等于已通过完整集成验收。
 
 | 能力 | 当前状态 |
 | --- | --- |
@@ -39,9 +31,11 @@
 | 模型配置与运行资源 | 已增加供应商密钥引用、模型调用参数及共享 HTTPX AsyncClient，随应用生命周期装配 |
 | 模型目录 | 已有供应商、模型及场景路由三表的 ORM、迁移和仓储，提供 SiliconFlow 目录查询、供应商创建及模型批量入库入口 |
 | 模型调用 | ModelRuntime 基于 ChatLiteLLMRouter / LiteLLM Router，提供 ainvoke/astream、参数允许列表、重试/主备及流式等待时限；尚未完成当前版本端到端验收 |
-| 路由与聊天 | 已有按 scene 加载主备模型及凭据的逻辑；创建场景路由方法仍在开发，chat.py 为注释占位且未注册 |
+| 路由与聊天 | 已有按 scene 加载主备模型及凭据的逻辑；已注册批量创建场景路由入口，统一聊天接口仍待接入 |
 | 供应商客户端 | SiliconFlow 已封装目录、Batch 文件/任务及多模态等请求方法；这些是内部适配代码，各能力尚未逐项验证或开放业务 API；OpenRouter 客户端为占位 |
-| Agent 与核心业务 | `agent/` 为空包；观测、质量、基线、漂移、证据、ReviewCase、Outcome 与回放评测尚未实现 |
+| MCP 联调 | 有 PEIS stdio 工具联调代码，演示模型选工具、执行工具并使用结果的固定流程 |
+| 通用 Harness | Agent 定义与 Run/Thread、可复用执行图、主子委派和 Checkpointer 尚待落地 |
+| predictive-medicine | 观测、质量、基线、漂移、ReviewCase、Outcome 与业务回放评测待实现 |
 | 工程验收 | Docker 和旧测试仍引用历史入口，需要对齐；当前不能视为生产就绪 |
 
 当前主线已进入最小 Agent 运行结构设计：先明确一次 Run 的用例、输入输出及状态，再定义最小数据契约和必要能力协议，在已有模型运行时上接入 LangGraph。可先用固定合成证据验证解释链；完整业务闭环仍需逐步补齐观测、质量、基线和漂移检测。
@@ -64,7 +58,7 @@ backend/
 │   ├── dependencies/
 │   ├── exception/
 │   └── schema/
-├── services/                       # health、identity、llm 用例与契约
+├── services/                       # health、identity、llm_model 用例与契约
 ├── repository/                     # ORM、仓储协议、PostgreSQL 实现
 ├── infrastructure/
 │   ├── database/                   # Session、审计、租户范围与连接检查
@@ -79,7 +73,7 @@ backend/
 ├── config/                        # YAML 配置
 ├── env/example/                   # 本地环境文件模板
 ├── migrations/versions/            # 健康记录与身份三表迁移
-├── agent/                         # 待建设
+├── agent/                         # PEIS 工具调用联调示例
 ├── observability/                 # 可观测能力扩展位置
 └── tests/                         # 历史测试，待适配当前结构
 ```
@@ -145,6 +139,8 @@ APP_ENV=dev backend/.venv/bin/python -m backend.main
 | GET | `/predictive/medicine/silicon_flow/model_list` | 要求请求身份；vendor_name 必填，model_type/sub_type 可选，调用上游目录 |
 | POST | `/predictive/medicine/llm_vendor/create_llm_vendor` | 要求请求身份；请求体为供应商 DTO 列表，写入供应商注册记录 |
 | POST | `/predictive/medicine/llm_vendor/batch_create_llm_model` | 要求请求身份；vendor_name 为查询参数，拉取供应商目录并写入模型表 |
+| POST | `/predictive/medicine/llm_vendor/batch_create_llm_routes` | 要求请求身份，接收场景路由列表 |
+| POST | `/predictive/medicine/llm_vendor/get_check_info` | 要求请求身份，使用 test 模型场景演示 PEIS MCP 工具调用 |
 
 公开路由由 `backend/config/white_list.yaml` 中的 `method + path` 精确配置；配置路径不含全局前缀，由工厂拼接。当前仅注册和凭据校验公开，注册没有一次性限制，也没有赋予“默认管理员”的权限模型。
 
@@ -182,7 +178,7 @@ FastAPI 保留默认 `/docs` 与 `/openapi.json` 路径，但当前认证中间�
 
 SiliconFlowClient 封装的 Batch 文件上传接收推理请求 JSONL，上传和创建 Batch 任务分为两步。该入口尚未作为通用文档上传、解析或知识库能力暴露。视频、语音、图像、Embedding、Rerank 和快速决策等客户端方法也需按具体任务单独验证。
 
-当前尚无已注册的统一聊天/场景路由管理 HTTP 接口。路由创建代码、模型缓存更新、凭据与模型失效处理、统一错误响应、外发策略和用量追踪仍需继续完善。供应商 Client 通过内部工厂复用，业务 API 按用例建设。
+当前已注册场景路由批量创建接口及 PEIS 联调入口。统一聊天接口尚待接入。路由创建代码、模型缓存更新、凭据与模型失效处理、统一错误响应、外发策略和用量追踪仍需继续完善。供应商 Client 通过内部工厂复用，业务 API 按用例建设。
 
 ## 数据库迁移与验证
 
@@ -202,18 +198,10 @@ APP_ENV=dev backend/.venv/bin/python -m alembic -c backend/alembic.ini upgrade h
 
 ## 后续实施与文档
 
-| 模块 | 重点 |
-| --- | --- |
-| 00 | 工程、数据库、异常与可复现验证 |
-| 01A / 01B | 用户租户认证；个人授权、撤回与外发策略 |
-| 02–03 | 观测导入、时间对齐、覆盖率与数据质量 |
-| 04–05 | 个人多窗口基线、确定性/统计漂移 |
-| 06–07 | 历史证据、ReviewCase、人工决定与 Outcome |
-| 08–09 | 受控 Agent 运行、事件、回放与离线评测 |
-| 10–12 | 现实数据/语音、可选多 Agent、文档知识源 |
+1. 定义 Agent 配置、Thread、Run、状态和运行事件，用现有模型运行时验证最小执行图。
+2. 在执行图上接入受控工具、主子 Agent 委派与检查点，验证权限、失败、取消和恢复。
+3. 通过业务适配器接入 predictive-medicine，用合成观测验证稳定、漂移和数据不足三种分支，再验证证据引用与人工复核。真实数据接入前落实同意、撤回、存储删除和模型外发策略。
 
-下一步先完成模型场景路由和最小调用验收，再设计通用 Run 契约并用合成输入验证有限图，但不得把模型生成解释当作数值检测已完成。模型外发、工具访问和恢复执行均需独立授权；真实个人数据接入前落实同意、撤回、存储与删除规则。
+本地开发资料在 `temp/`。其中「通用Agent基座阶段规划」收录平台方向，「个人行为先兆预判Agent」收录首个业务模块的详细任务书，「待办」区分已有实现和待验收事项。项目记忆记录最近决策。
 
-本地详细资料位于 `temp/`：`个人行为先兆预判Agent/` 为规划与模块任务书，`待办/` 为分模块缺口清单，`project-memory.md` 记录最新决策，`项目推进时间表-每天两小时.md` 为排期参考。`temp/` 被 Git 忽略，公开仓库以本 README 和实际代码为入口；历史计划有冲突时以最新决策为准。
-
-旧的[安全与模型外发策略](docs/security-and-model-policy.md)保留为历史参考，其最小权限、默认拒绝外发与审计原则可复用；原 RAG 产品范围和实施顺序不再是当前主线。
+旧的[安全与模型外发策略](docs/security-and-model-policy.md)保留了默认拒绝外发、最小权限和审计原则，可供平台设计参考。
